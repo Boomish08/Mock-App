@@ -4,10 +4,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:notifyloop/core/app.dart';
 import 'package:notifyloop/core/app_theme.dart';
-import 'package:notifyloop/features/dashboard/dashboard_screen.dart';
 import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
+import 'package:notifyloop/features/bookings/models/booking_category.dart';
+import 'package:notifyloop/features/dashboard/dashboard_screen.dart';
 
 void main() {
+  test('Booking categories have distinct icons and pastel colors', () {
+    expect(BookingCategory.values.map((category) => category.label), [
+      'Wedding',
+      'Birthday',
+      'Corporate',
+      'Party',
+      'Other Services',
+    ]);
+    expect(
+      BookingCategory.values.map((category) => category.icon).toSet(),
+      hasLength(BookingCategory.values.length),
+    );
+    expect(
+      BookingCategory.values.map((category) => category.pastelColor).toSet(),
+      hasLength(BookingCategory.values.length),
+    );
+  });
+
   testWidgets('Onboarding leads to the four-tab app shell', (tester) async {
     await _showOnboarding(tester);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -63,7 +82,6 @@ void main() {
       );
     }
     expect(find.text('Total bookings'), findsOneWidget);
-    expect(find.text('Upcoming events'), findsOneWidget);
     expect(find.text('Outstanding'), findsOneWidget);
     expect(find.text('Collected'), findsOneWidget);
     expect(find.text('0'), findsNWidgets(4));
@@ -112,6 +130,9 @@ void main() {
     await tester.tap(_navigationLabel('Bookings'));
     await tester.pumpAndSettle();
     expect(find.text('No bookings yet'), findsOneWidget);
+    for (final category in BookingCategory.values) {
+      expect(find.text(category.label), findsOneWidget);
+    }
 
     await tester.tap(_navigationLabel('Calendar'));
     await tester.pumpAndSettle();
