@@ -65,10 +65,46 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
 
   String? _validateDate(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter a date';
-    if (DateTime.tryParse(value.trim()) == null) {
+    final date = DateTime.tryParse(value.trim());
+    if (date == null) {
       return 'Use the format YYYY-MM-DD';
     }
+    if (date.isBefore(DateTime(1900)) || date.isAfter(DateTime(2100, 12, 31))) {
+      return 'Choose a date between 1900 and 2100';
+    }
     return null;
+  }
+
+  Future<void> _selectDate(TextEditingController controller) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final existingDate = DateTime.tryParse(controller.text.trim());
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: existingDate ?? today,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
+      builder: (context, child) {
+        final theme = Theme.of(context);
+        return Theme(
+          data: theme.copyWith(
+            colorScheme: theme.colorScheme.copyWith(
+              primary: AppTheme.purple,
+              onSurface: AppTheme.navy,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (selectedDate == null) return;
+    controller.text = _formatDate(selectedDate);
+  }
+
+  String _formatDate(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
   }
 
   String? _validateTotalPrice(String? value) {
@@ -139,6 +175,25 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     );
   }
 
+  Widget _dateField({
+    required Key key,
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+  }) {
+    return TextFormField(
+      key: key,
+      controller: controller,
+      readOnly: true,
+      onTap: () => _selectDate(controller),
+      decoration: _inputDecoration(
+        label: label,
+        icon: icon,
+      ).copyWith(suffixIcon: const Icon(Icons.expand_more_rounded)),
+      validator: _validateDate,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -166,16 +221,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                       validator: _requiredText,
                     ),
                     _sectionTitle(context, 'Event details'),
-                    TextFormField(
+                    _dateField(
                       key: const ValueKey('booking-event-date'),
                       controller: _eventDateController,
-                      textInputAction: TextInputAction.next,
-                      decoration: _inputDecoration(
-                        label: 'Event date',
-                        icon: Icons.calendar_month_outlined,
-                        hint: 'YYYY-MM-DD',
-                      ),
-                      validator: _validateDate,
+                      label: 'Event date',
+                      icon: Icons.calendar_month_outlined,
                     ),
                     FormField<BookingCategory>(
                       key: _categoryFieldKey,
@@ -241,16 +291,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                       validator: _validateAdvancePaid,
                     ),
                     const SizedBox(height: 14),
-                    TextFormField(
+                    _dateField(
                       key: const ValueKey('booking-payment-due-date'),
                       controller: _paymentDueDateController,
-                      textInputAction: TextInputAction.next,
-                      decoration: _inputDecoration(
-                        label: 'Payment due date',
-                        icon: Icons.event_available_outlined,
-                        hint: 'YYYY-MM-DD',
-                      ),
-                      validator: _validateDate,
+                      label: 'Payment due date',
+                      icon: Icons.event_available_outlined,
                     ),
                     _sectionTitle(context, 'Notes'),
                     TextFormField(

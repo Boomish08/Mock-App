@@ -192,6 +192,11 @@ void main() {
   testWidgets('Booking form validates and updates dashboard totals', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await _showOnboarding(tester);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
@@ -211,6 +216,7 @@ void main() {
       250,
       scrollable: bookingFormScroll,
     );
+    await tester.ensureVisible(find.text('Save booking'));
     await tester.tap(find.text('Save booking'));
     await tester.pumpAndSettle();
     expect(find.text('This field is required'), findsOneWidget);
@@ -219,10 +225,13 @@ void main() {
     expect(find.text('Enter a total greater than 0'), findsOneWidget);
 
     await _enterBookingField(tester, 'booking-client-name', 'Avery Chen');
-    await _enterBookingField(tester, 'booking-event-date', '2099-01-10');
+    final eventDate = await _chooseBookingDate(tester, 'booking-event-date');
     await _enterBookingField(tester, 'booking-total-price', '1200');
     await _enterBookingField(tester, 'booking-advance-paid', '1300');
-    await _enterBookingField(tester, 'booking-payment-due-date', '2098-12-20');
+    final paymentDueDate = await _chooseBookingDate(
+      tester,
+      'booking-payment-due-date',
+    );
     await tester.drag(_bookingFormScroll(), const Offset(0, 320));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Wedding'));
@@ -233,6 +242,7 @@ void main() {
       250,
       scrollable: bookingFormScroll,
     );
+    await tester.ensureVisible(find.text('Save booking'));
     await tester.tap(find.text('Save booking'));
     await tester.pumpAndSettle();
     expect(find.text('Advance cannot exceed the total price'), findsOneWidget);
@@ -243,6 +253,7 @@ void main() {
       250,
       scrollable: bookingFormScroll,
     );
+    await tester.ensureVisible(find.text('Save booking'));
     await tester.tap(find.text('Save booking'));
     await tester.pumpAndSettle();
 
@@ -264,12 +275,13 @@ void main() {
       scrollable: homeScroll,
     );
     expect(find.text('Avery Chen'), findsOneWidget);
+    expect(find.text('Wedding | $eventDate'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Due 2098-12-20'),
+      find.text('Due $paymentDueDate'),
       250,
       scrollable: homeScroll,
     );
-    expect(find.text('Due 2098-12-20'), findsOneWidget);
+    expect(find.text('Due $paymentDueDate'), findsOneWidget);
 
     await tester.tap(_navigationLabel('Bookings'));
     await tester.pumpAndSettle();
@@ -293,6 +305,17 @@ Future<void> _enterBookingField(
   final field = find.byKey(ValueKey(key));
   await tester.ensureVisible(field);
   await tester.enterText(field, value);
+}
+
+Future<String> _chooseBookingDate(WidgetTester tester, String key) async {
+  final field = find.byKey(ValueKey(key));
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  expect(find.byType(DatePickerDialog), findsOneWidget);
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+  return tester.widget<TextFormField>(field).controller!.text;
 }
 
 Finder _dashboardScroll() => find
