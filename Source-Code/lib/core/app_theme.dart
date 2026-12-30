@@ -10,11 +10,7 @@ abstract final class AppTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: purple,
       brightness: Brightness.light,
-    ).copyWith(
-      primary: purple,
-      secondary: navy,
-      tertiary: pink,
-    );
+    ).copyWith(primary: purple, secondary: navy, tertiary: pink);
 
     return ThemeData(
       useMaterial3: true,
@@ -34,11 +30,7 @@ abstract final class AppTheme {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: purple,
       brightness: Brightness.dark,
-    ).copyWith(
-      primary: purple,
-      secondary: pink,
-      tertiary: pink,
-    );
+    ).copyWith(primary: purple, secondary: pink, tertiary: pink);
 
     return ThemeData(
       useMaterial3: true,

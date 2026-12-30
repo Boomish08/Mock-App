@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:notifyloop/app.dart';
+import 'package:notifyloop/core/app.dart';
 
 void main() {
   testWidgets('App shell renders navigation', (tester) async {
