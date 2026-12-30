@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:notifyloop/core/app.dart';
 import 'package:notifyloop/core/app_theme.dart';
+import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
 
 void main() {
   testWidgets('App shell renders navigation', (tester) async {
@@ -18,7 +19,8 @@ void main() {
     expect(app.theme?.cardTheme.color, Colors.white);
     expect(app.theme?.cardTheme.elevation, greaterThan(0));
     expect(app.theme?.cardTheme.shape, isA<RoundedRectangleBorder>());
-    expect(find.text('RainWater'), findsOneWidget);
+    expect(find.byType(NotifyloopLogo), findsOneWidget);
+    expect(find.text('Notifyloop'), findsOneWidget);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);

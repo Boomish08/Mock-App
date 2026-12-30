@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/notifyloop_logo.dart';
+
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onCalculate});
 
@@ -12,14 +14,10 @@ class DashboardScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         children: [
-          Text(
-            'RainWater',
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
+          const NotifyloopLogo(),
           const SizedBox(height: 4),
           Text(
-            'Collection planner',
+            'Bookings, payments & reminders',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),
