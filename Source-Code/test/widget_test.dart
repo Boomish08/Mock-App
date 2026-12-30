@@ -228,6 +228,11 @@ void main() {
     final eventDate = await _chooseBookingDate(tester, 'booking-event-date');
     await _enterBookingField(tester, 'booking-total-price', '1200');
     await _enterBookingField(tester, 'booking-advance-paid', '1300');
+    await _enterBookingField(
+      tester,
+      'booking-notes',
+      'Ceremony at the garden.',
+    );
     final paymentDueDate = await _chooseBookingDate(
       tester,
       'booking-payment-due-date',
@@ -299,6 +304,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Avery Chen'), findsOneWidget);
     expect(find.text('Partially paid'), findsOneWidget);
+
+    await tester.tap(find.text('Avery Chen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Booking details'), findsOneWidget);
+    expect(find.text('Payment summary'), findsOneWidget);
+    expect(find.text('900.00'), findsOneWidget);
+    expect(find.text('Ceremony at the garden.'), findsOneWidget);
+
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit booking'), findsOneWidget);
+    await _enterBookingField(
+      tester,
+      'booking-client-name',
+      'Avery Chen Updated',
+    );
+    await _enterBookingField(
+      tester,
+      'booking-notes',
+      'Updated ceremony notes.',
+    );
+    final editFormScroll = _bookingFormScroll();
+    await tester.scrollUntilVisible(
+      find.text('Save changes'),
+      250,
+      scrollable: editFormScroll,
+    );
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Avery Chen Updated'), findsOneWidget);
+    expect(find.text('Updated ceremony notes.'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Delete'));
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    final confirmDelete = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text('Delete'),
+    );
+    await tester.tap(confirmDelete);
+    await tester.pumpAndSettle();
+    expect(find.text('No bookings yet'), findsOneWidget);
   });
 }
 

@@ -10,10 +10,12 @@ class BookingsScreen extends StatefulWidget {
     super.key,
     required this.bookings,
     required this.onAddBooking,
+    required this.onOpenBooking,
   });
 
   final List<Booking> bookings;
   final VoidCallback onAddBooking;
+  final ValueChanged<Booking> onOpenBooking;
 
   @override
   State<BookingsScreen> createState() => _BookingsScreenState();
@@ -118,7 +120,10 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ),
           ] else ...[
             for (final booking in filteredBookings)
-              _BookingListCard(booking: booking),
+              _BookingListCard(
+                booking: booking,
+                onTap: () => widget.onOpenBooking(booking),
+              ),
           ],
         ],
       ),
@@ -127,72 +132,77 @@ class _BookingsScreenState extends State<BookingsScreen> {
 }
 
 class _BookingListCard extends StatelessWidget {
-  const _BookingListCard({required this.booking});
+  const _BookingListCard({required this.booking, required this.onTap});
 
   final Booking booking;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: booking.category.pastelColor,
-              child: Icon(
-                booking.category.icon,
-                color: booking.category.foregroundColor,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: booking.category.pastelColor,
+                child: Icon(
+                  booking.category.icon,
+                  color: booking.category.foregroundColor,
+                ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      booking.clientName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: AppTheme.navy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      booking.category.label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppTheme.navy.withValues(alpha: 0.68),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _formatDate(booking.eventDate),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppTheme.navy.withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    booking.clientName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    booking.totalPrice.toStringAsFixed(2),
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: AppTheme.navy,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    booking.category.label,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.navy.withValues(alpha: 0.68),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _formatDate(booking.eventDate),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.navy.withValues(alpha: 0.68),
-                    ),
-                  ),
+                  const SizedBox(height: 8),
+                  _PaymentStatusBadge(status: booking.paymentStatus),
                 ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  booking.totalPrice.toStringAsFixed(2),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppTheme.navy,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                _PaymentStatusBadge(status: booking.paymentStatus),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

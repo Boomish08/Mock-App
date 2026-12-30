@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/bookings/bookings_screen.dart';
 import '../features/bookings/booking_form_screen.dart';
+import '../features/bookings/booking_details_screen.dart';
 import '../features/bookings/models/booking.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
@@ -61,15 +62,39 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
   }
 
   void _saveBooking(Booking booking) {
-    setState(() => _bookings.add(booking));
+    setState(() {
+      final index = _bookings.indexWhere((item) => item.id == booking.id);
+      if (index == -1) {
+        _bookings.add(booking);
+      } else {
+        _bookings[index] = booking;
+      }
+    });
   }
 
-  void _openBookingForm(BuildContext context) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => BookingFormScreen(onSave: _saveBooking),
+  Future<Booking?> _openBookingForm(BuildContext context, {Booking? booking}) {
+    return Navigator.of(context).push<Booking>(
+      MaterialPageRoute<Booking>(
+        builder: (context) =>
+            BookingFormScreen(booking: booking, onSave: _saveBooking),
       ),
     );
+  }
+
+  void _openBookingDetails(BuildContext context, Booking booking) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => BookingDetailsScreen(
+          booking: booking,
+          onEdit: (booking) => _openBookingForm(context, booking: booking),
+          onDelete: () => _deleteBooking(booking.id),
+        ),
+      ),
+    );
+  }
+
+  void _deleteBooking(String id) {
+    setState(() => _bookings.removeWhere((booking) => booking.id == id));
   }
 
   @override
@@ -78,7 +103,9 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
       Builder(
         builder: (context) => DashboardScreen(
           bookings: _bookings,
-          onAddBooking: () => _openBookingForm(context),
+          onAddBooking: () {
+            _openBookingForm(context);
+          },
           onOpenBookings: () => setState(() => _selectedIndex = 1),
           onOpenCalendar: () => setState(() => _selectedIndex = 2),
         ),
@@ -86,7 +113,10 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
       Builder(
         builder: (context) => BookingsScreen(
           bookings: _bookings,
-          onAddBooking: () => _openBookingForm(context),
+          onAddBooking: () {
+            _openBookingForm(context);
+          },
+          onOpenBooking: (booking) => _openBookingDetails(context, booking),
         ),
       ),
       const CalendarScreen(),

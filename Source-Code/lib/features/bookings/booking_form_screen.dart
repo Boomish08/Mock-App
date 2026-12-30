@@ -6,9 +6,10 @@ import 'models/booking_category.dart';
 import 'widgets/booking_category_chip.dart';
 
 class BookingFormScreen extends StatefulWidget {
-  const BookingFormScreen({super.key, required this.onSave});
+  const BookingFormScreen({super.key, required this.onSave, this.booking});
 
   final ValueChanged<Booking> onSave;
+  final Booking? booking;
 
   @override
   State<BookingFormScreen> createState() => _BookingFormScreenState();
@@ -17,12 +18,34 @@ class BookingFormScreen extends StatefulWidget {
 class _BookingFormScreenState extends State<BookingFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _categoryFieldKey = GlobalKey<FormFieldState<BookingCategory>>();
-  final _clientNameController = TextEditingController();
-  final _eventDateController = TextEditingController();
-  final _totalPriceController = TextEditingController();
-  final _advancePaidController = TextEditingController(text: '0');
-  final _paymentDueDateController = TextEditingController();
-  final _notesController = TextEditingController();
+  late final TextEditingController _clientNameController;
+  late final TextEditingController _eventDateController;
+  late final TextEditingController _totalPriceController;
+  late final TextEditingController _advancePaidController;
+  late final TextEditingController _paymentDueDateController;
+  late final TextEditingController _notesController;
+
+  @override
+  void initState() {
+    super.initState();
+    final booking = widget.booking;
+    _clientNameController = TextEditingController(
+      text: booking?.clientName ?? '',
+    );
+    _eventDateController = TextEditingController(
+      text: booking == null ? '' : _formatDate(booking.eventDate),
+    );
+    _totalPriceController = TextEditingController(
+      text: booking?.totalPrice.toString() ?? '',
+    );
+    _advancePaidController = TextEditingController(
+      text: (booking?.advancePaid ?? 0).toString(),
+    );
+    _paymentDueDateController = TextEditingController(
+      text: booking == null ? '' : _formatDate(booking.paymentDueDate),
+    );
+    _notesController = TextEditingController(text: booking?.notes ?? '');
+  }
 
   @override
   void dispose() {
@@ -44,7 +67,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     }
 
     final booking = Booking(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          widget.booking?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       clientName: _clientNameController.text.trim(),
       eventDate: DateTime.parse(_eventDateController.text.trim()),
       category: category,
@@ -55,7 +80,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     );
 
     widget.onSave(booking);
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(booking);
   }
 
   String? _requiredText(String? value) {
@@ -197,7 +222,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add booking')),
+      appBar: AppBar(
+        title: Text(widget.booking == null ? 'Add booking' : 'Edit booking'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -229,6 +256,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                     ),
                     FormField<BookingCategory>(
                       key: _categoryFieldKey,
+                      initialValue: widget.booking?.category,
                       validator: (value) =>
                           value == null ? 'Choose an event category' : null,
                       builder: (field) => Column(
@@ -313,15 +341,21 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 56,
-              child: FilledButton(
-                onPressed: _saveBooking,
-                child: const Text('Save booking'),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _saveBooking,
+              child: Text(
+                widget.booking == null ? 'Save booking' : 'Save changes',
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
