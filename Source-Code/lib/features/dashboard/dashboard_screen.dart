@@ -21,11 +21,6 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
-    final upcomingCount = bookings
-        .where(
-          (booking) => !DateUtils.dateOnly(booking.eventDate).isBefore(today),
-        )
-        .length;
     final upcomingBookings =
         bookings
             .where(
@@ -34,6 +29,7 @@ class DashboardScreen extends StatelessWidget {
             )
             .toList()
           ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+    final upcomingCount = upcomingBookings.length;
     final paymentDeadlines =
         bookings.where((booking) => booking.balanceDue > 0).toList()
           ..sort((a, b) => a.paymentDueDate.compareTo(b.paymentDueDate));
