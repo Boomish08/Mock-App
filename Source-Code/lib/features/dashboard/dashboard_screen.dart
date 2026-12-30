@@ -4,7 +4,16 @@ import '../../core/app_theme.dart';
 import '../../core/widgets/notifyloop_logo.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({
+    super.key,
+    required this.onAddBooking,
+    required this.onOpenBookings,
+    required this.onOpenCalendar,
+  });
+
+  final VoidCallback onAddBooking;
+  final VoidCallback onOpenBookings;
+  final VoidCallback onOpenCalendar;
 
   static const _metrics = [
     _DashboardMetric(
@@ -98,6 +107,72 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 28),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Upcoming events',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppTheme.navy,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              TextButton(
+                onPressed: onOpenBookings,
+                child: const Text('See all'),
+              ),
+            ],
+          ),
+          const _DashboardEmptyCard(
+            icon: Icons.celebration_outlined,
+            title: 'No upcoming events',
+            message: 'Your booked events will appear here.',
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Payment deadlines',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          const _DashboardEmptyCard(
+            icon: Icons.payments_outlined,
+            title: 'No payments due',
+            message: 'Upcoming payment deadlines will show up here.',
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Quick actions',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onAddBooking,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add booking'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onOpenCalendar,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('Calendar'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -158,6 +233,62 @@ class _MetricCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DashboardEmptyCard extends StatelessWidget {
+  const _DashboardEmptyCard({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppTheme.purple.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(icon, color: AppTheme.purple),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppTheme.navy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    message,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppTheme.navy.withValues(alpha: 0.68),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

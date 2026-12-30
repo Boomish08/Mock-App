@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:notifyloop/core/app.dart';
 import 'package:notifyloop/core/app_theme.dart';
+import 'package:notifyloop/features/dashboard/dashboard_screen.dart';
 import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
 
 void main() {
@@ -66,6 +67,25 @@ void main() {
     expect(find.text('Outstanding'), findsOneWidget);
     expect(find.text('Collected'), findsOneWidget);
     expect(find.text('0'), findsNWidgets(4));
+    expect(find.text('Upcoming events'), findsOneWidget);
+    final homeScroll = find
+        .descendant(
+          of: find.byType(DashboardScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('No upcoming events'),
+      250,
+      scrollable: homeScroll,
+    );
+    expect(find.text('No upcoming events'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Payment deadlines'),
+      250,
+      scrollable: homeScroll,
+    );
+    expect(find.text('No payments due'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getBool(
         'notifyloop_onboarding_complete',
@@ -73,6 +93,22 @@ void main() {
       isTrue,
     );
 
+    final addBookingShortcut = find.widgetWithText(FilledButton, 'Add booking');
+    await tester.ensureVisible(addBookingShortcut);
+    await tester.tap(addBookingShortcut);
+    await tester.pumpAndSettle();
+    expect(find.text('No bookings yet'), findsOneWidget);
+
+    await tester.tap(_navigationLabel('Home'));
+    await tester.pumpAndSettle();
+    final calendarShortcut = find.widgetWithText(OutlinedButton, 'Calendar');
+    await tester.ensureVisible(calendarShortcut);
+    await tester.tap(calendarShortcut);
+    await tester.pumpAndSettle();
+    expect(find.text('Your calendar is clear'), findsOneWidget);
+
+    await tester.tap(_navigationLabel('Home'));
+    await tester.pumpAndSettle();
     await tester.tap(_navigationLabel('Bookings'));
     await tester.pumpAndSettle();
     expect(find.text('No bookings yet'), findsOneWidget);

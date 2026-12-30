@@ -60,7 +60,11 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      const DashboardScreen(),
+      DashboardScreen(
+        onAddBooking: () => setState(() => _selectedIndex = 1),
+        onOpenBookings: () => setState(() => _selectedIndex = 1),
+        onOpenCalendar: () => setState(() => _selectedIndex = 2),
+      ),
       const BookingsScreen(),
       const CalendarScreen(),
       const SettingsScreen(),
