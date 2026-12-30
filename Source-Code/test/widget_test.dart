@@ -61,18 +61,17 @@ void main() {
         findsOneWidget,
       );
     }
+    expect(find.text('Total bookings'), findsOneWidget);
+    expect(find.text('Upcoming events'), findsOneWidget);
+    expect(find.text('Outstanding'), findsOneWidget);
+    expect(find.text('Collected'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(4));
     expect(
       (await SharedPreferences.getInstance()).getBool(
         'notifyloop_onboarding_complete',
       ),
       isTrue,
     );
-
-    await tester.tap(find.text('Start calculation'));
-    await tester.pumpAndSettle();
-    expect(find.text('Rainwater calculator'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
 
     await tester.tap(_navigationLabel('Bookings'));
     await tester.pumpAndSettle();

@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/bookings/bookings_screen.dart';
 import '../features/calendar/calendar_screen.dart';
-import '../features/calculator/calculator_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -61,17 +60,7 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      Builder(
-        builder: (context) => DashboardScreen(
-          onCalculate: () {
-            Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (context) => const CalculatorScreen(),
-              ),
-            );
-          },
-        ),
-      ),
+      const DashboardScreen(),
       const BookingsScreen(),
       const CalendarScreen(),
       const SettingsScreen(),
