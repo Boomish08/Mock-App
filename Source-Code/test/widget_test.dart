@@ -6,7 +6,7 @@ import 'package:notifyloop/core/app_theme.dart';
 import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
+  testWidgets('Animated splash transitions to the app shell', (tester) async {
     await tester.pumpWidget(const NotifyloopApp());
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
 
@@ -21,6 +21,14 @@ void main() {
     expect(app.theme?.cardTheme.shape, isA<RoundedRectangleBorder>());
     expect(find.byType(NotifyloopLogo), findsOneWidget);
     expect(find.text('Notifyloop'), findsOneWidget);
+
+    expect(find.text('Bookings, payments & reminders'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
