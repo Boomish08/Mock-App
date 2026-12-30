@@ -1,5 +1,5 @@
-name: rainwater_calculator
-description: "A new Flutter project."
+name: notifyloop
+description: "Booking, payment, and reminder management for event professionals."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -54,6 +54,14 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/plus_jakarta_sans_regular.ttf
+          weight: 400
+        - asset: assets/fonts/plus_jakarta_sans_bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

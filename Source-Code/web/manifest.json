@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Notifyloop",
+    "short_name": "Notifyloop",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F5F6FB",
+    "theme_color": "#6247F5",
+    "description": "Booking, payment, and reminder management for event professionals.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
