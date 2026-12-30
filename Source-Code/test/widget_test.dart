@@ -7,7 +7,7 @@ import 'package:notifyloop/core/app_theme.dart';
 import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
 
 void main() {
-  testWidgets('Onboarding pages transition to the app shell', (tester) async {
+  testWidgets('Onboarding leads to the four-tab app shell', (tester) async {
     await _showOnboarding(tester);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
 
@@ -45,15 +45,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ),
+      findsOneWidget,
+    );
+    for (final destination in ['Bookings', 'Calendar', 'Settings']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(destination),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(
       (await SharedPreferences.getInstance()).getBool(
         'notifyloop_onboarding_complete',
       ),
       isTrue,
     );
+
+    await tester.tap(find.text('Start calculation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rainwater calculator'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(_navigationLabel('Bookings'));
+    await tester.pumpAndSettle();
+    expect(find.text('No bookings yet'), findsOneWidget);
+
+    await tester.tap(_navigationLabel('Calendar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your calendar is clear'), findsOneWidget);
+
+    await tester.tap(_navigationLabel('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('More tools'), findsOneWidget);
+
+    await tester.tap(find.text('Calculator'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rainwater calculator'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved calculations'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Harvesting tips'), findsOneWidget);
   });
 
   testWidgets('Skip saves onboarding completion for future launches', (
@@ -80,3 +127,6 @@ Future<void> _showOnboarding(WidgetTester tester) async {
   expect(find.text('Bookings, payments & reminders'), findsOneWidget);
   await tester.pumpAndSettle();
 }
+
+Finder _navigationLabel(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
