@@ -286,6 +286,19 @@ void main() {
     await tester.tap(_navigationLabel('Bookings'));
     await tester.pumpAndSettle();
     expect(find.text('Avery Chen'), findsOneWidget);
+    expect(find.text('1200.00'), findsOneWidget);
+    expect(find.text('Partially paid'), findsOneWidget);
+
+    final searchField = find.byKey(const ValueKey('booking-search-field'));
+    await tester.enterText(searchField, 'no matching client');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching bookings'), findsOneWidget);
+    expect(find.text('Avery Chen'), findsNothing);
+
+    await tester.enterText(searchField, 'wedding');
+    await tester.pumpAndSettle();
+    expect(find.text('Avery Chen'), findsOneWidget);
+    expect(find.text('Partially paid'), findsOneWidget);
   });
 }
 
