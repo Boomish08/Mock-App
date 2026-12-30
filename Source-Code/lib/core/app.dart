@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/bookings/bookings_screen.dart';
+import '../features/bookings/booking_form_screen.dart';
+import '../features/bookings/models/booking.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
@@ -24,6 +26,7 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
   bool _splashFinished = false;
   bool _onboardingLoaded = false;
   bool _onboardingComplete = false;
+  final List<Booking> _bookings = [];
 
   @override
   void initState() {
@@ -57,15 +60,35 @@ class _NotifyloopAppState extends State<NotifyloopApp> {
     setState(() => _onboardingComplete = true);
   }
 
+  void _saveBooking(Booking booking) {
+    setState(() => _bookings.add(booking));
+  }
+
+  void _openBookingForm(BuildContext context) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => BookingFormScreen(onSave: _saveBooking),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(
-        onAddBooking: () => setState(() => _selectedIndex = 1),
-        onOpenBookings: () => setState(() => _selectedIndex = 1),
-        onOpenCalendar: () => setState(() => _selectedIndex = 2),
+      Builder(
+        builder: (context) => DashboardScreen(
+          bookings: _bookings,
+          onAddBooking: () => _openBookingForm(context),
+          onOpenBookings: () => setState(() => _selectedIndex = 1),
+          onOpenCalendar: () => setState(() => _selectedIndex = 2),
+        ),
       ),
-      const BookingsScreen(),
+      Builder(
+        builder: (context) => BookingsScreen(
+          bookings: _bookings,
+          onAddBooking: () => _openBookingForm(context),
+        ),
+      ),
       const CalendarScreen(),
       const SettingsScreen(),
     ];

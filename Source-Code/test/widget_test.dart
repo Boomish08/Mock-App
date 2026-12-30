@@ -6,6 +6,7 @@ import 'package:notifyloop/core/app.dart';
 import 'package:notifyloop/core/app_theme.dart';
 import 'package:notifyloop/core/widgets/notifyloop_logo.dart';
 import 'package:notifyloop/features/bookings/models/booking_category.dart';
+import 'package:notifyloop/features/bookings/booking_form_screen.dart';
 import 'package:notifyloop/features/dashboard/dashboard_screen.dart';
 
 void main() {
@@ -84,14 +85,10 @@ void main() {
     expect(find.text('Total bookings'), findsOneWidget);
     expect(find.text('Outstanding'), findsOneWidget);
     expect(find.text('Collected'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(4));
+    expect(find.text('0'), findsNWidgets(2));
+    expect(find.text('0.00'), findsNWidgets(2));
     expect(find.text('Upcoming events'), findsOneWidget);
-    final homeScroll = find
-        .descendant(
-          of: find.byType(DashboardScreen),
-          matching: find.byType(Scrollable),
-        )
-        .first;
+    final homeScroll = _dashboardScroll();
     await tester.scrollUntilVisible(
       find.text('No upcoming events'),
       250,
@@ -112,15 +109,32 @@ void main() {
     );
 
     final addBookingShortcut = find.widgetWithText(FilledButton, 'Add booking');
-    await tester.ensureVisible(addBookingShortcut);
+    await tester.scrollUntilVisible(
+      addBookingShortcut,
+      250,
+      scrollable: homeScroll,
+    );
     await tester.tap(addBookingShortcut);
     await tester.pumpAndSettle();
-    expect(find.text('No bookings yet'), findsOneWidget);
+    final bookingFormScroll = _bookingFormScroll();
+    await tester.scrollUntilVisible(
+      find.text('Save booking'),
+      250,
+      scrollable: bookingFormScroll,
+    );
+    expect(find.text('Save booking'), findsOneWidget);
+    expect(find.byKey(const ValueKey('booking-client-name')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(_navigationLabel('Home'));
     await tester.pumpAndSettle();
     final calendarShortcut = find.widgetWithText(OutlinedButton, 'Calendar');
-    await tester.ensureVisible(calendarShortcut);
+    await tester.scrollUntilVisible(
+      calendarShortcut,
+      250,
+      scrollable: _dashboardScroll(),
+    );
     await tester.tap(calendarShortcut);
     await tester.pumpAndSettle();
     expect(find.text('Your calendar is clear'), findsOneWidget);
@@ -174,6 +188,93 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Every booking, beautifully in one place.'), findsNothing);
   });
+
+  testWidgets('Booking form validates and updates dashboard totals', (
+    tester,
+  ) async {
+    await _showOnboarding(tester);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    final addBookingShortcut = find.widgetWithText(FilledButton, 'Add booking');
+    await tester.scrollUntilVisible(
+      addBookingShortcut,
+      250,
+      scrollable: _dashboardScroll(),
+    );
+    await tester.tap(addBookingShortcut);
+    await tester.pumpAndSettle();
+
+    final bookingFormScroll = _bookingFormScroll();
+    await tester.scrollUntilVisible(
+      find.text('Save booking'),
+      250,
+      scrollable: bookingFormScroll,
+    );
+    await tester.tap(find.text('Save booking'));
+    await tester.pumpAndSettle();
+    expect(find.text('This field is required'), findsOneWidget);
+    expect(find.text('Choose an event category'), findsOneWidget);
+    expect(find.text('Enter a date'), findsNWidgets(2));
+    expect(find.text('Enter a total greater than 0'), findsOneWidget);
+
+    await _enterBookingField(tester, 'booking-client-name', 'Avery Chen');
+    await _enterBookingField(tester, 'booking-event-date', '2099-01-10');
+    await _enterBookingField(tester, 'booking-total-price', '1200');
+    await _enterBookingField(tester, 'booking-advance-paid', '1300');
+    await _enterBookingField(tester, 'booking-payment-due-date', '2098-12-20');
+    await tester.drag(_bookingFormScroll(), const Offset(0, 320));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wedding'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Save booking'),
+      250,
+      scrollable: bookingFormScroll,
+    );
+    await tester.tap(find.text('Save booking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Advance cannot exceed the total price'), findsOneWidget);
+
+    await _enterBookingField(tester, 'booking-advance-paid', '300');
+    await tester.scrollUntilVisible(
+      find.text('Save booking'),
+      250,
+      scrollable: bookingFormScroll,
+    );
+    await tester.tap(find.text('Save booking'));
+    await tester.pumpAndSettle();
+
+    final homeScroll = find
+        .descendant(
+          of: find.byType(DashboardScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.drag(homeScroll, const Offset(0, 1200));
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsNWidgets(2));
+    expect(find.text('900.00'), findsOneWidget);
+    expect(find.text('300.00'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Avery Chen'),
+      250,
+      scrollable: homeScroll,
+    );
+    expect(find.text('Avery Chen'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Due 2098-12-20'),
+      250,
+      scrollable: homeScroll,
+    );
+    expect(find.text('Due 2098-12-20'), findsOneWidget);
+
+    await tester.tap(_navigationLabel('Bookings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Avery Chen'), findsOneWidget);
+  });
 }
 
 Future<void> _showOnboarding(WidgetTester tester) async {
@@ -183,6 +284,30 @@ Future<void> _showOnboarding(WidgetTester tester) async {
   expect(find.text('Bookings, payments & reminders'), findsOneWidget);
   await tester.pumpAndSettle();
 }
+
+Future<void> _enterBookingField(
+  WidgetTester tester,
+  String key,
+  String value,
+) async {
+  final field = find.byKey(ValueKey(key));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, value);
+}
+
+Finder _dashboardScroll() => find
+    .descendant(
+      of: find.byType(DashboardScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
+Finder _bookingFormScroll() => find
+    .descendant(
+      of: find.byType(BookingFormScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;
 
 Finder _navigationLabel(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));

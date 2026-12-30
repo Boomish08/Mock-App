@@ -2,44 +2,72 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/widgets/notifyloop_logo.dart';
+import '../bookings/models/booking.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
+    required this.bookings,
     required this.onAddBooking,
     required this.onOpenBookings,
     required this.onOpenCalendar,
   });
 
+  final List<Booking> bookings;
   final VoidCallback onAddBooking;
   final VoidCallback onOpenBookings;
   final VoidCallback onOpenCalendar;
 
-  static const _metrics = [
-    _DashboardMetric(
-      label: 'Total bookings',
-      value: '0',
-      icon: Icons.event_note_rounded,
-    ),
-    _DashboardMetric(
-      label: 'Upcoming events',
-      value: '0',
-      icon: Icons.calendar_month_rounded,
-    ),
-    _DashboardMetric(
-      label: 'Outstanding',
-      value: '0',
-      icon: Icons.payments_rounded,
-    ),
-    _DashboardMetric(
-      label: 'Collected',
-      value: '0',
-      icon: Icons.account_balance_wallet_rounded,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final upcomingCount = bookings
+        .where(
+          (booking) => !DateUtils.dateOnly(booking.eventDate).isBefore(today),
+        )
+        .length;
+    final upcomingBookings =
+        bookings
+            .where(
+              (booking) =>
+                  !DateUtils.dateOnly(booking.eventDate).isBefore(today),
+            )
+            .toList()
+          ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+    final paymentDeadlines =
+        bookings.where((booking) => booking.balanceDue > 0).toList()
+          ..sort((a, b) => a.paymentDueDate.compareTo(b.paymentDueDate));
+    final outstanding = bookings.fold<double>(
+      0,
+      (sum, booking) => sum + booking.balanceDue,
+    );
+    final collected = bookings.fold<double>(
+      0,
+      (sum, booking) => sum + booking.advancePaid,
+    );
+    final metrics = [
+      _DashboardMetric(
+        label: 'Total bookings',
+        value: bookings.length.toString(),
+        icon: Icons.event_note_rounded,
+      ),
+      _DashboardMetric(
+        label: 'Upcoming events',
+        value: upcomingCount.toString(),
+        icon: Icons.calendar_month_rounded,
+      ),
+      _DashboardMetric(
+        label: 'Outstanding',
+        value: outstanding.toStringAsFixed(2),
+        icon: Icons.payments_rounded,
+      ),
+      _DashboardMetric(
+        label: 'Collected',
+        value: collected.toStringAsFixed(2),
+        icon: Icons.account_balance_wallet_rounded,
+      ),
+    ];
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
@@ -94,7 +122,7 @@ class DashboardScreen extends StatelessWidget {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _metrics.length,
+                  itemCount: metrics.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
@@ -102,7 +130,7 @@ class DashboardScreen extends StatelessWidget {
                     childAspectRatio: 1.1,
                   ),
                   itemBuilder: (context, index) =>
-                      _MetricCard(metric: _metrics[index]),
+                      _MetricCard(metric: metrics[index]),
                 ),
               ],
             ),
@@ -124,11 +152,16 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const _DashboardEmptyCard(
-            icon: Icons.celebration_outlined,
-            title: 'No upcoming events',
-            message: 'Your booked events will appear here.',
-          ),
+          if (upcomingBookings.isEmpty)
+            const _DashboardEmptyCard(
+              icon: Icons.celebration_outlined,
+              title: 'No upcoming events',
+              message: 'Your booked events will appear here.',
+            ),
+          if (upcomingBookings.isNotEmpty)
+            ...upcomingBookings
+                .take(3)
+                .map((booking) => _UpcomingEventCard(booking: booking)),
           const SizedBox(height: 24),
           Text(
             'Payment deadlines',
@@ -136,11 +169,16 @@ class DashboardScreen extends StatelessWidget {
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
-          const _DashboardEmptyCard(
-            icon: Icons.payments_outlined,
-            title: 'No payments due',
-            message: 'Upcoming payment deadlines will show up here.',
-          ),
+          if (paymentDeadlines.isEmpty)
+            const _DashboardEmptyCard(
+              icon: Icons.payments_outlined,
+              title: 'No payments due',
+              message: 'Upcoming payment deadlines will show up here.',
+            ),
+          if (paymentDeadlines.isNotEmpty)
+            ...paymentDeadlines
+                .take(3)
+                .map((booking) => _PaymentDeadlineCard(booking: booking)),
           const SizedBox(height: 24),
           Text(
             'Quick actions',
@@ -293,3 +331,51 @@ class _DashboardEmptyCard extends StatelessWidget {
     );
   }
 }
+
+class _UpcomingEventCard extends StatelessWidget {
+  const _UpcomingEventCard({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: booking.category.pastelColor,
+          child: Icon(
+            booking.category.icon,
+            color: booking.category.foregroundColor,
+          ),
+        ),
+        title: Text(booking.clientName),
+        subtitle: Text(
+          '${booking.category.label} | ${_formatDate(booking.eventDate)}',
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentDeadlineCard extends StatelessWidget {
+  const _PaymentDeadlineCard({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: AppTheme.pink.withValues(alpha: 0.14),
+          child: const Icon(Icons.payments_outlined, color: AppTheme.pink),
+        ),
+        title: Text(booking.clientName),
+        subtitle: Text('Due ${_formatDate(booking.paymentDueDate)}'),
+        trailing: Text(booking.balanceDue.toStringAsFixed(2)),
+      ),
+    );
+  }
+}
+
+String _formatDate(DateTime date) => date.toIso8601String().substring(0, 10);
